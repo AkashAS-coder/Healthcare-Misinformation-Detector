@@ -1,3 +1,0 @@
-# System dependencies for the Health Misinformation Detector
-# These packages are required for PDF processing and image handling
-poppler-utils 
