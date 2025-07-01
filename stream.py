@@ -107,10 +107,23 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-api_key = st.secrets["GEMINI_API_KEY"]
-genai.configure(api_key=api_key)
+api_key = None
+model = None
 
-model = genai.GenerativeModel("gemini-1.5-flash")
+def initialize_gemini():
+    """Initialize Gemini API when needed"""
+    global api_key, model
+    if api_key is None:
+        try:
+            api_key = st.secrets["GEMINI_API_KEY"]
+            genai.configure(api_key=api_key)
+            model = genai.GenerativeModel("gemini-1.5-flash")
+            return True
+        except Exception as e:
+            st.error("⚠️ API Key not found! Please add your Gemini API key in the Streamlit secrets.")
+            st.info("Go to Settings → Secrets and add: GEMINI_API_KEY = 'your-api-key-here'")
+            return False
+    return True
 
 translations = {
     'English': {
@@ -495,6 +508,9 @@ if st.button(get_text('analyze_button'), use_container_width=True):
     if not input_text or input_text.strip() == "":
         st.warning(get_text('no_input_warning'))
     else:
+        if not initialize_gemini():
+            st.stop()
+            
         with st.spinner("Gemini AI is analyzing your content..."):
             depth_instructions = {
                 "Standard": "Provide a standard analysis with key misinformation claims.",
@@ -673,6 +689,10 @@ if st.sidebar.button(get_text('search_button')):
     if not fact_check_query.strip():
         st.sidebar.warning(get_text('no_query_warning'))
     else:
+        if not initialize_gemini():
+            st.sidebar.error("API key not configured")
+            st.stop()
+            
         with st.sidebar:
             with st.spinner(get_text('finding_articles')):
                 try:
