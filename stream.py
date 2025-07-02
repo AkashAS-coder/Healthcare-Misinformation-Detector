@@ -29,6 +29,33 @@ if "feedback_data" not in st.session_state:
 if "language" not in st.session_state:
     st.session_state.language = "English"
 
+
+def load_persistent_data():
+    try:
+        if os.path.exists("analysis_history.json"):
+            with open("analysis_history.json", "r") as f:
+                data = json.load(f)
+                st.session_state.analysis_history = data.get("analysis_history", [])
+                st.session_state.feedback_data = data.get("feedback_data", [])
+    except Exception as e:
+        st.session_state.analysis_history = []
+        st.session_state.feedback_data = []
+
+
+def save_persistent_data():
+    try:
+        data = {
+            "analysis_history": st.session_state.analysis_history,
+            "feedback_data": st.session_state.feedback_data,
+        }
+        with open("analysis_history.json", "w") as f:
+            json.dump(data, f)
+    except Exception as e:
+        pass
+
+
+load_persistent_data()
+
 st.markdown(
     """
 <style>
@@ -501,7 +528,6 @@ if st.session_state.analysis_history:
 if st.session_state.analysis_history:
     st.sidebar.subheader("📋 Analysis History")
 
-
     recent_analyses = st.session_state.analysis_history[-10:]
     for i, analysis in enumerate(reversed(recent_analyses)):
         timestamp = datetime.fromisoformat(analysis["timestamp"]).strftime(
@@ -553,6 +579,7 @@ if st.sidebar.button("Submit Feedback", key="submit_feedback"):
         st.session_state.feedback_data.append(
             {"feedback": feedback, "timestamp": datetime.now().isoformat()}
         )
+        save_persistent_data()
         st.sidebar.success("Thank you for your feedback!")
 
 st.markdown(
@@ -714,6 +741,7 @@ If no misinformation is detected, just respond: 'No misinformation detected.'
                         "generate_summary": generate_summary,
                     }
                     st.session_state.analysis_history.append(analysis_record)
+                    save_persistent_data()
 
                 if "No misinformation detected" in result:
                     st.success(get_text("no_misinfo"))
