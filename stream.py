@@ -525,9 +525,9 @@ if st.session_state.analysis_history:
     ) * 100
     st.sidebar.metric(get_text("accuracy_rate"), f"{accuracy_rate:.1f}%")
 
-if st.session_state.analysis_history:
-    st.sidebar.subheader("📋 Analysis History")
+st.sidebar.subheader("📋 Analysis History")
 
+if st.session_state.analysis_history:
     recent_analyses = st.session_state.analysis_history[-10:]
     for i, analysis in enumerate(reversed(recent_analyses)):
         timestamp = datetime.fromisoformat(analysis["timestamp"]).strftime(
@@ -545,6 +545,8 @@ if st.session_state.analysis_history:
 
             if st.button(f"View Details", key=f"view_analysis_{i}"):
                 st.session_state.selected_analysis = analysis
+else:
+    st.sidebar.info("No analyses yet. Run your first analysis to see history here!")
 
     st.sidebar.subheader(get_text("export_results"))
     if st.sidebar.button("Export to CSV", key="export_csv"):
